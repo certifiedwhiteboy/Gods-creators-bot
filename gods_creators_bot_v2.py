@@ -5,6 +5,7 @@ import urllib.request
 
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+TRADING_CHAT_ID = os.environ["TRADING_CHAT_ID"]
 
 COIN = "2dMBnZSMDaKxQPuZGRKCgEzeVZbzbb91GhxqMzMhpump"
 DEX = "https://api.dexscreener.com"
@@ -19,10 +20,10 @@ def get_json(url):
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
-def send_message(message):
+def send_message(message, chat_id=CHAT_ID):
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     data = json.dumps({
-        "chat_id": CHAT_ID,
+       "chat_id": chat_id,
         "text": message,
         "disable_web_page_preview": True
     }).encode()
@@ -90,9 +91,12 @@ def scan():
                     f"Buys: {buys} | Sells: {sells}\n\n"
                     f"Contract: {address}\n"
                     f"{p.get('url', '')}\n\n"
-                    "Watchlist only. High risk. "
-                    "Not a confirmed breakout."
+                                        "Watchlist only. High risk. "
+                    "Not a confirmed breakout.",
+                    chat_id=TRADING_CHAT_ID
                 )
+                    
+                
                 alerted[address] = time.time()
 
         except Exception as error:
@@ -122,13 +126,13 @@ def coin_update():
         f"https://pump.fun/coin/{COIN}\n"
         "Crypto involves financial risk."
     )
-
+                 
 send_message(
     "🟢 MARKET SCANNER STARTED\n"
     "Monitoring Solana tokens.\n"
-    "Read-only mode. No automatic trading."
+    "Read-only mode. No automatic trading.",
+    chat_id=TRADING_CHAT_ID
 )
-
 while True:
     try:
         if time.time() - last_update >= 3600:
